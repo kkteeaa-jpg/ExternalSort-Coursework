@@ -1,0 +1,137 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="using:ExternalSort.Models"
+        xmlns:views="using:ExternalSort.Views"
+        x:Class="ExternalSort.Views.MainWindow"
+        x:DataType="views:MainWindow"
+        Title="Зовнішнє сортування масивів"
+        Width="1000" Height="780"
+        MinWidth="800" MinHeight="600"
+        WindowStartupLocation="CenterScreen">
+
+  <Window.Styles>
+    <Style Selector="TextBlock.header">
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Margin" Value="0,8,0,4"/>
+    </Style>
+    <Style Selector="Border.panel">
+      <Setter Property="Background" Value="#F5F5F5"/>
+      <Setter Property="BorderBrush" Value="#CCCCCC"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Padding" Value="10"/>
+      <Setter Property="Margin" Value="0,0,0,8"/>
+    </Style>
+  </Window.Styles>
+
+  <TabControl>
+
+    <TabItem Header="Головна">
+      <ScrollViewer>
+        <StackPanel Margin="12">
+
+          <Border Classes="panel">
+            <StackPanel>
+              <TextBlock Classes="header" Text="📁 Генерація файлу даних"/>
+              <Grid ColumnDefinitions="Auto,*,Auto,Auto" RowDefinitions="Auto" Margin="0,4">
+                <TextBlock Grid.Column="0" Text="Кількість елементів:" VerticalAlignment="Center"/>
+                <NumericUpDown Grid.Column="1" x:Name="CountInput"
+                               ParsingNumberStyle="Integer"
+                               Minimum="10000000" Maximum="100000000" Value="10000000"
+                               Increment="1000000" FormatString="0"
+                               Margin="8,0" VerticalAlignment="Center"/>
+                <Button Grid.Column="2" x:Name="BtnGenerate" Content="Згенерувати файл" Padding="12,6" Click="OnGenerate"/>
+                <Button Grid.Column="3" x:Name="BtnCancelGen" Content="Скасувати" Padding="12,6" IsEnabled="False" Click="OnCancelGenerate" Margin="8,0,0,0"/>
+              </Grid>
+              <ProgressBar x:Name="GenProgress" Minimum="0" Maximum="100" Height="18" Margin="0,4"/>
+              <TextBlock x:Name="GenStatus" Text="Готово." Foreground="#555555" FontSize="12"/>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="panel">
+            <StackPanel>
+              <TextBlock Classes="header" Text="⚙️ Методи сортування"/>
+              <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,4">
+                <CheckBox x:Name="ChkNatural" Content="Природне злиття" IsChecked="True"/>
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <CheckBox x:Name="ChkBalanced" Content="Збалансоване багатошляхове злиття" IsChecked="True" VerticalAlignment="Center"/>
+                  <TextBlock Text="шляхи (K):" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                  <NumericUpDown x:Name="WaysInput" ParsingNumberStyle="Integer" 
+                                 Minimum="2" Maximum="16" Value="4" Increment="1" FormatString="0" Width="105" 
+                                 VerticalAlignment="Center"/>
+                </StackPanel>
+                <CheckBox x:Name="ChkPolyphase" Content="Багатофазне сортування" IsChecked="True"/>
+              </StackPanel>
+
+              <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,6,0,0">
+                <ProgressBar x:Name="SortProgress" Grid.Column="0" Minimum="0" Maximum="100" Height="18"/>
+                <Button Grid.Column="1" x:Name="BtnSort" Content="▶ Запустити сортування" Padding="12,6" Margin="8,0" Click="OnSort"/>
+                <Button Grid.Column="2" x:Name="BtnCancelSort" Content="Скасувати" Padding="12,6" IsEnabled="False" Click="OnCancelSort"/>
+              </Grid>
+
+              <TextBlock Classes="header" Text="Виконання:"/>
+              <TextBox x:Name="LogBox" 
+                       AcceptsReturn="True" IsReadOnly="True" 
+                       Height="140" TextWrapping="Wrap"
+                       FontFamily="Courier New,Consolas,monospace" FontSize="11"
+                       ScrollViewer.VerticalScrollBarVisibility="Auto"
+                       Background="#1E1E1E" Foreground="#D4D4D4" Padding="6">
+                <TextBox.Resources>
+                  <SolidColorBrush x:Key="TextControlBackgroundPointerOver">#1E1E1E</SolidColorBrush>
+                  <SolidColorBrush x:Key="TextControlBackgroundFocused">#1E1E1E</SolidColorBrush>
+                  <SolidColorBrush x:Key="TextControlForegroundPointerOver">#D4D4D4</SolidColorBrush>
+                  <SolidColorBrush x:Key="TextControlForegroundFocused">#D4D4D4</SolidColorBrush>
+                </TextBox.Resources>
+              </TextBox>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="panel">
+            <StackPanel>
+              <TextBlock Classes="header" Text="📊 Результати сортування"/>
+              <DataGrid x:Name="ResultGrid" AutoGenerateColumns="False" IsReadOnly="True" Height="140" GridLinesVisibility="All" x:CompileBindings="False">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="Метод" Binding="{Binding MethodName}" x:DataType="models:SortResult" Width="*"/>
+                  <DataGridTextColumn Header="Час (сек)" Binding="{Binding ElapsedSeconds, StringFormat={}{0:F3}}" x:DataType="models:SortResult" Width="100"/>
+                  <DataGridTextColumn Header="Проходів" Binding="{Binding PassCount}" x:DataType="models:SortResult" Width="100"/>
+                  <DataGridTextColumn Header="Злиттів" Binding="{Binding MergeCount}" x:DataType="models:SortResult" Width="100"/>
+                </DataGrid.Columns>
+              </DataGrid>
+              <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6">
+                <Button Content="✓ Перевірити правильність" Click="OnVerify"/>
+                <Button Content="💾 Зберегти результати" Click="OnSave"/>
+              </StackPanel>
+              <TextBlock x:Name="VerifyStatus" FontSize="12"/>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="panel">
+            <StackPanel>
+              <TextBlock Classes="header" Text="📈 Порівняння часу виконання"/>
+              <Canvas x:Name="ChartCanvas" Height="200" Background="White"/>
+            </StackPanel>
+          </Border>
+
+        </StackPanel>
+      </ScrollViewer>
+    </TabItem>
+
+   <TabItem Header="Довідка">
+      <Border Background="#FFFFFF" Padding="20" BorderBrush="#CCCCCC" BorderThickness="1" CornerRadius="6" Margin="12">
+        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+          <StackPanel VerticalAlignment="Top" HorizontalAlignment="Center">
+            <TextBlock x:Name="HelpText"
+                       FontFamily="Courier New,Consolas,monospace"
+                       FontSize="14"
+                       Foreground="#000000"
+                       HorizontalAlignment="Center"
+                       TextAlignment="Left" 
+                       TextWrapping="NoWrap"/>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </TabItem>
+
+  </TabControl>
+</Window>
